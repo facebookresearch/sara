@@ -1,0 +1,12 @@
+[flake8]
+# E203 and W503 conflict with Black-compatible formatting.
+# Most docstring checks stay disabled; the selected checks match BoTorch.
+ignore = E203, E701, W503, D
+extend-select = D107, D417, D3, D207, D208, D214, D215
+max-line-length = 88
+exclude =
+  build, dist, .venv
+per-file-ignores =
+  src/lenz/concept_help.py:E501
+  src/lenz/contract.py:E501
+

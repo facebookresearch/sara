@@ -1,0 +1,67 @@
+"""Model and training recipe used by the experiment.
+
+This file intentionally contains architecture and optimizer source, not a cost
+model or any completed measurements.
+"""
+
+from dataclasses import dataclass
+
+
+OP_NAMES = (
+    "Identity",
+    "Zero",
+    "ConvBN3x3",
+    "ConvBN1x1",
+    "AvgPool3x3",
+)
+CELL_EDGES = ((1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4))
+ACTIVATIONS = ("ReLU", "Hardswish", "Mish")
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    N: int
+    W: int
+    operations: tuple[int, int, int, int, int, int]
+    resolution: float
+    trivial_augment: bool
+    activation: int
+    learning_rate: float
+    weight_decay: float
+
+
+def architecture_plan(config: TrainingConfig) -> dict[str, object]:
+    """The same six-edge cell is repeated N times in each of three stages."""
+    channels = tuple(config.W * (2**stage) for stage in range(3))
+    return {
+        "stage_channels": channels,
+        "cells_per_stage": config.N,
+        "cell_edges": tuple(zip(CELL_EDGES, map(OP_NAMES.__getitem__, config.operations))),
+        "between_stages": "stride-2 residual block",
+        "head": "batch-norm -> activation -> global-average-pool -> linear",
+        "activation": ACTIVATIONS[config.activation],
+    }
+
+
+def input_side(original_side: int, config: TrainingConfig) -> int:
+    """Resolution scales both spatial dimensions before the network."""
+    return round(original_side * config.resolution)
+
+
+def optimizer_recipe(config: TrainingConfig) -> dict[str, object]:
+    """Every experiment follows this fixed 200-epoch optimization recipe."""
+    return {
+        "optimizer": "SGD",
+        "nesterov": True,
+        "momentum": 0.9,
+        "learning_rate": config.learning_rate,
+        "weight_decay": config.weight_decay,
+        "schedule": "cosine annealing",
+        "epochs": 200,
+        "batch_size": 256,
+        "augmentation": (
+            "random TrivialAugment operation"
+            if config.trivial_augment
+            else "fixed image transforms"
+        ),
+    }
