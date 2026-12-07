@@ -23,7 +23,7 @@ _THINKING_LEVELS = ("off", "minimal", "low", "medium", "high", "xhigh", "max")
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="lenz-sara",
+        prog="sara",
         description="Launch Pi with Lenz's packaged Sara prompts.",
     )
     parser.add_argument(

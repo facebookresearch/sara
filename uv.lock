@@ -69,41 +69,6 @@ wheels = [
 ]
 
 [[package]]
-name = "botorch-lenz"
-source = { editable = "." }
-dependencies = [
-    { name = "botorch" },
-    { name = "gpytorch" },
-    { name = "torch" },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "build" },
-    { name = "flake8" },
-    { name = "flake8-docstrings" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "ruff-api" },
-    { name = "ufmt" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "botorch", specifier = ">=0.18.1,<0.19" },
-    { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
-    { name = "flake8", marker = "extra == 'dev'", specifier = ">=7" },
-    { name = "flake8-docstrings", marker = "extra == 'dev'", specifier = ">=1.7" },
-    { name = "gpytorch", specifier = ">=1.15.2,<2" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5" },
-    { name = "ruff-api", marker = "extra == 'dev'", specifier = ">=0.2" },
-    { name = "torch", specifier = ">=2.4" },
-    { name = "ufmt", marker = "extra == 'dev'", specifier = ">=2.8" },
-]
-provides-extras = ["dev"]
-
-[[package]]
 name = "build"
 version = "1.5.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1086,6 +1051,41 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/11/d7/2f545a58215720b6947e565552465df9d136f5686ae0f7c6355186c12baf/ruff_api-0.2.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4fc4eeed0f4e6bdcab9c55e0ccd5fb059f2c2f09a1df26a7a4bbdb53fdbb9905", size = 6091436, upload-time = "2025-12-13T05:58:57.534Z" },
     { url = "https://files.pythonhosted.org/packages/98/5c/6eb1ee012c5f5380ff5706db6a99c0f5c896f690026c92dfb1fd1f2eef8a/ruff_api-0.2.1-cp39-abi3-win_amd64.whl", hash = "sha256:a2dd6b2ec1ecee6bbe375ce22d2051e9799b62bffb4f1d32bfe7b6c71c9ad522", size = 5478555, upload-time = "2025-12-13T05:58:59.427Z" },
 ]
+
+[[package]]
+name = "sara-lenz"
+source = { editable = "." }
+dependencies = [
+    { name = "botorch" },
+    { name = "gpytorch" },
+    { name = "torch" },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "build" },
+    { name = "flake8" },
+    { name = "flake8-docstrings" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "ruff-api" },
+    { name = "ufmt" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "botorch", specifier = ">=0.18.1,<0.19" },
+    { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
+    { name = "flake8", marker = "extra == 'dev'", specifier = ">=7" },
+    { name = "flake8-docstrings", marker = "extra == 'dev'", specifier = ">=1.7" },
+    { name = "gpytorch", specifier = ">=1.15.2,<2" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5" },
+    { name = "ruff-api", marker = "extra == 'dev'", specifier = ">=0.2" },
+    { name = "torch", specifier = ">=2.4" },
+    { name = "ufmt", marker = "extra == 'dev'", specifier = ">=2.8" },
+]
+provides-extras = ["dev"]
 
 [[package]]
 name = "scikit-learn"

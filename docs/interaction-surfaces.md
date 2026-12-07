@@ -11,8 +11,6 @@ never a benchmark name or a shell command. **The engine never runs your
 experiment**; you (or the agent) commit work with `submit`, report results with
 `observe`, and resolve failed or unevaluated work with `fail` or `withdraw`. The
 CLI constructs studies from explicit `space` and `objectives` specifications.
-The `bench/` layer remains a programmatic example registry; running the experiment
-is the caller's job. This boundary keeps the engine pure and portable.
 
 State is a **JSON file** (`--state s.json`): the trial log, the current `Shelf`, and
 the mutation events. There is no separate opaque run handle — the state file *is*
@@ -22,7 +20,7 @@ the run; the warm daemon accelerates dispatch without replacing that source of t
 
 | Surface | Audience | How the problem is given | State lives | Status | Leakage control |
 |---|---|---|---|---|---|
-| Python SDK (`Frame`) | authors, benchmarks | `Space` + `Shelf`, or a benchmark spec | in-process | **shipped** | trusted (none) |
+| Python SDK (`Frame`) | authors, benchmarks | `Space` + `Shelf` | in-process | **shipped** | trusted (none) |
 | `Policy` + `run`/`step` | fixed automation | as above + a Python evaluator | in-process | **shipped** | trusted |
 | CLI + JSON envelope (`lenz <cmd> --state s.json`) | scripts, bash-driven agents | `--space '<json>' --objectives '{...}'` | disk, per-call | **shipped** | opacity is honor-system (see below) |
 | Sara on Pi (`src/lenz/sara/`) | LLM tool-calling agents | a task prompt: the space + how to run the experiment | disk (`./state.json` in the run dir) | **shipped** | benchmark name withheld in the prompt (honor-system) |

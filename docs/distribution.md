@@ -1,81 +1,27 @@
-# Installation and distribution
+# Installation and development
 
-The repository, Python package, and command use different naming layers:
+Install the `sara-lenz` distribution from GitHub in a Python 3.12+ virtual
+environment. It provides the `lenz` Python package, the `lenz` optimizer CLI,
+and the `sara` agent launcher.
 
-| Layer | Name |
-|---|---|
-| Repository | `lenz` |
-| Python distribution | `botorch-lenz` |
-| Python import | `lenz` |
-| Command | `lenz` |
-| Pi launcher | `lenz-sara` |
+```bash
+python -m pip install git+https://github.com/facebookresearch/sara.git
+```
 
-The distribution name only matters to package indexes and installers. The
-`lenz` name is already occupied on PyPI, so a future public release would use
-`botorch-lenz` without changing Python imports or shell commands.
+To pin an installation, append `@<commit-sha>` to the Git URL.
 
 ## Development checkout
 
 ```bash
-git clone https://github.com/OWNER/lenz.git
-cd lenz
+git clone https://github.com/facebookresearch/sara.git
+cd sara
 uv sync --extra dev
-uv run lenz --help
+uv run pytest
+uv build
 ```
 
-`uv sync` installs the checkout in editable mode, so source changes are visible
-immediately.
-
-## Local tool installation
-
-After cloning, install the command into uv's isolated tool environment:
+To install the commands into a dedicated tool environment from your checkout:
 
 ```bash
 uv tool install .
 ```
-
-For an arbitrary local path:
-
-```bash
-uv tool install /path/to/lenz
-```
-
-## Direct Git installation
-
-Once the repository is hosted, users can skip the manual clone:
-
-```bash
-uv tool install git+https://github.com/OWNER/lenz.git
-```
-
-Python projects can likewise depend directly on the repository:
-
-```bash
-uv add git+https://github.com/OWNER/lenz.git
-```
-
-Tags provide reproducible installations without a package index:
-
-```bash
-uv tool install git+https://github.com/OWNER/lenz.git@v0.1.0
-```
-
-## Optional package-index publication
-
-If publishing later becomes possible:
-
-```bash
-uv build
-uv publish
-```
-
-Users would then install the same artifact with:
-
-```bash
-uv tool install botorch-lenz
-uv add botorch-lenz
-```
-
-Before publication, verify the wheel in a clean environment and complete the
-required ownership, licensing, and open-source review. Publishing changes the
-distribution route, not the Lenz interface or implementation.

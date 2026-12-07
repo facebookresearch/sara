@@ -1,8 +1,7 @@
-# Run Sara with Pi
+# Run SARA with Pi
 
-Sara is an optional Pi setup for driving Lenz as an optimization agent. Lenz
-does not depend on Pi; Pi calls the installed `lenz` command through its Bash
-tool.
+The `sara` command launches Pi with the packaged SARA system prompt and Lenz
+reference. Pi calls the installed `lenz` command through its Bash tool.
 
 ## Install Pi
 
@@ -13,44 +12,22 @@ Follow the public Pi Quickstart:
 The upstream package can be installed with:
 
 ```bash
-npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2
 ```
 
 Configure one of Pi's supported model providers as described in that guide, then
 verify the installation with `pi --version`.
 
-## Install this checkout
+## Start a study
 
-From the Lenz repository root:
-
-```bash
-uv venv
-source .venv/bin/activate
-uv pip install -e .
-lenz --version
-```
-
-## Start Sara
-
-Point Pi at the two checked-in prompt files. From the repository root:
+Follow the [installation instructions](../../../docs/distribution.md), activate
+the Python environment, and start SARA from an empty working directory:
 
 ```bash
-export LENZ_SARA_DIR="$PWD/src/lenz/sara"
-export PI_MODEL="anthropic/claude-sonnet-4-6"
-
-pi \
-  --model "$PI_MODEL" \
-  --thinking high \
-  --tools read,bash \
-  --system-prompt "$(cat "$LENZ_SARA_DIR/SYSTEM.md")" \
-  --append-system-prompt "$(cat "$LENZ_SARA_DIR/LENZ_REFERENCE.md")"
+sara --model provider/model --thinking high
 ```
 
-Run Pi from a fresh working directory for each study because Lenz writes the
-study state there. The ready-to-paste prompts under `scenarios/` use packaged
-Python modules for their synthetic experiments and contain no checkout-specific
-paths.
-
-Pi's Bash tool can execute arbitrary commands. Use an isolated working directory,
-avoid exposing credentials, and review any real experiment command before giving
-it to the agent.
+Substitute a model supported by your provider, or run `sara` to use Pi's default.
+Try the [Branin task](scenarios/minimize-branin.md) or supply your own search
+space, objectives, evaluation command and budget. SARA saves the study in
+`./state.json`. Pi's Bash tool runs commands with your shell permissions.

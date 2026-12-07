@@ -5,4 +5,4 @@
 #
 # Contributor: pbrunzema
 
-"""Portable black-box experiments used by the Lenz agent scenarios."""
+"""Branin evaluator for the SARA walkthrough."""

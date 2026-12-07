@@ -18,20 +18,6 @@ Do not add experiment execution, credentials, schedulers, or provider-specific
 infrastructure to the optimizer. Those belong outside Lenz and communicate by
 passing configurations in and metrics back.
 
-The SARA experiment harness under `experiments/` is a separate distribution
-(`sara-bench`). Test it against an installed copy, one test file per process:
-
-```bash
-python -m pip install . ./experiments pytest
-for f in experiments/tests/test_*.py experiments/tests/jahs/test_*.py; do
-  python -m pytest -q "$f" || exit 1
-done
-```
-
-Changes to evaluators, budgets, seeds, prompts or task text change the
-experiment definition. Version them explicitly (for example as a new prompt
-variant) instead of editing a recipe that existing results refer to.
-
 ## Pull Requests
 
 We actively welcome your pull requests.

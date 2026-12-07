@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "botorch-lenz"
+name = "sara-lenz"
 dynamic = ["version"]
-description = "A Bayesian optimization backend built for agentic use."
+description = "SARA optimization agent and Lenz Bayesian optimization backend."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "CC-BY-NC-4.0"
@@ -38,7 +38,7 @@ dev = [
 
 [project.scripts]
 lenz = "lenz.adapters.entry:main"
-lenz-sara = "lenz.sara.entry:main"
+sara = "lenz.sara.entry:main"
 
 [tool.hatch.version]
 path = "src/lenz/contract.py"
