@@ -46,19 +46,85 @@ The evaluation lifecycle is explicit:
 
 ## Command line
 
-```bash
-lenz create --state state.json \
-  --space '{"x":{"kind":"range","lower":0,"upper":1}}' \
-  --objectives '{"score":"maximize"}'
+Minimize the two-dimensional Branin function in 20 evaluations using Bash,
+`jq`, and the installed package. Lenz suggests a point. The bundled Branin
+evaluator measures it and returns a JSON object with one metric, `y`.
+To optimize your own function, change the search space and evaluator command.
 
-lenz suggest --state state.json
-lenz submit --state state.json --config '{"x":0.4}'
-lenz observe --state state.json \
-  --config '{"x":0.4}' --metrics '{"score":0.81}'
-lenz incumbent --state state.json
+```bash
+set -eo pipefail
+state="$(mktemp -d)/study.json"
+run_lenz() {
+  lenz "$@" --state "$state" | jq -ce 'if .ok then .result else error(.error) end'
+}
+
+run_lenz create --seed 42 --acqf lognei --objectives '{"y":"minimize"}' \
+  --space '{"x1":{"kind":"range","lower":-5,"upper":10},
+            "x2":{"kind":"range","lower":0,"upper":15}}' >/dev/null
+
+for ((trial = 1; trial <= 20; trial++)); do
+  config=$(run_lenz suggest | jq -ce '.[0].config')
+  run_lenz submit --config "$config" >/dev/null
+  metrics=$(python -m lenz.sara.experiments.evaluate "$config")
+  run_lenz observe --config "$config" --metrics "$metrics" >/dev/null
+done
+
+run_lenz trials | jq -r '.[].metrics.y' |
+  awk 'NR == 1 || $1 < best { best = $1; printf "trial %2d  new best %.4f\n", NR, best }'
 ```
 
-The equivalent module form is:
+In this run, Lenz used two Sobol points to warm up, then picked 18 points
+with the surrogate model. Trial 2 held the lead for 16 more evaluations.
+Both of the last two trials improved it, in different parts of the space.
+
+```text
+x2                                  New best (lower is better)
+15 |          o                    |  trial  1  new best 3.7157
+   |    o                         o|  trial  2  new best 1.4197
+   |   o o     o                   |  trial 19  new best 0.5586
+   |o                              |  trial 20  new best 0.4362
+   |                               |
+   |     o    o   o         o      |
+   |                 o          o  |
+   |                *          oo o|
+ 0 |              o   o         o  |
+    -5                            10  x1
+```
+
+Each `o` marks a cell containing one or more evaluations. The `*` marks the
+best observed point, `(3.078, 2.189)`, where `y = 0.4362`. Branin's known
+minimum is about `0.3979`. The seed fixes the Sobol opening. Later LogNEI
+suggestions can vary between runs.
+
+<details>
+<summary>Draw this map</summary>
+
+Run this in the same Bash session to plot your own trial log. The grid rounds
+`x1` from [−5, 10] to 31 columns and `x2` from [0, 15] to nine rows.
+
+```bash
+run_lenz trials |
+  jq -r 'min_by(.metrics.y).trial_id as $best | .[] |
+    [.config.x1, .config.x2, (.trial_id == $best)] | @tsv' |
+  awk '{
+    x = int(2 * ($1 + 5) + 0.5)
+    y = int(8 * $2 / 15 + 0.5)
+    if (grid[y,x] != "*") grid[y,x] = ($3 == "true" ? "*" : "o")
+  }
+  END {
+    print "x2"
+    for (y = 8; y >= 0; y--) {
+      printf "%2s |", (y == 8 ? "15" : y == 0 ? "0" : "")
+      for (x = 0; x <= 30; x++) printf "%s", (grid[y,x] ? grid[y,x] : " ")
+      print "|"
+    }
+    print "    -5                            10  x1"
+  }'
+```
+
+</details>
+
+You can also invoke the Lenz CLI as a Python module:
 
 ```bash
 python -m lenz --help
